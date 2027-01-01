@@ -161,11 +161,11 @@ export async function POST(req: Request) {
 
   const jour = jourRetrait(creneau);
 
-  // L'heure choisie a pu passer pendant la saisie : on ne décale pas la commande
+  // Le créneau a pu devenir trop proche pendant la saisie : on ne décale pas la commande
   // au prochain jour d'ouverture sans que le client l'ait vu.
   if (typeof corps.jour === "string" && corps.jour !== jour) {
     return NextResponse.json(
-      { erreur: `Le créneau de ${creneau} vient de passer. Choisissez-en un autre.` },
+      { erreur: `Le créneau de ${creneau} n'est plus disponible. Choisissez-en un autre.` },
       { status: 409 },
     );
   }

@@ -66,7 +66,7 @@ export function PanierClient({
 }) {
   const { detail, total, nombreArticles, definirQuantite, retirer, hydrate } = usePanier();
 
-  // Le jour est retenu avec l'heure : si le créneau passe pendant la saisie, il
+  // Le jour est retenu avec l'heure : si le créneau devient trop proche pendant la saisie, il
   // se décoche au lieu de glisser au prochain jour d'ouverture.
   const [choix, setChoix] = useState<{ creneau: string; jour: string } | null>(null);
   const [maintenant, setMaintenant] = useState(() => new Date());

@@ -1,3 +1,5 @@
+import { RESTAURANT } from "@/data/restaurant";
+
 /**
  * Jour de retrait d'une commande. Partagé par le panier et le serveur, pour que
  * le client voie exactement la date qui sera enregistrée.
@@ -9,19 +11,21 @@ export function jourMartinique(date = new Date()): string {
 }
 
 /**
- * Jour de retrait d'un créneau « 12h15 » : aujourd'hui s'il est encore à venir,
- * sinon le prochain jour d'ouverture (la boutique est fermée le dimanche).
+ * Jour de retrait d'un créneau « 12h15 » : aujourd'hui s'il laisse le temps de
+ * préparer la commande, sinon le prochain jour d'ouverture (la boutique est
+ * fermée le dimanche).
  */
 export function jourRetrait(creneau: string, maintenant = new Date()): string {
+  const pret = new Date(maintenant.getTime() + RESTAURANT.delaiRetrait * 60_000);
   const heure = new Intl.DateTimeFormat("en-GB", {
     timeZone: "America/Martinique",
     hour: "2-digit",
     minute: "2-digit",
-  }).format(maintenant);
+  }).format(pret);
 
   // Midi UTC : on ne manipule que la date, sans risque de changement de jour.
-  const jour = new Date(`${jourMartinique(maintenant)}T12:00:00Z`);
-  if (creneau.replace("h", ":") <= heure) jour.setUTCDate(jour.getUTCDate() + 1);
+  const jour = new Date(`${jourMartinique(pret)}T12:00:00Z`);
+  if (creneau.replace("h", ":") < heure) jour.setUTCDate(jour.getUTCDate() + 1);
   if (jour.getUTCDay() === 0) jour.setUTCDate(jour.getUTCDate() + 1);
   return jour.toISOString().slice(0, 10);
 }
