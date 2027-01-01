@@ -103,17 +103,22 @@ export async function enregistrerCommande(c: CommandeAEnregistrer): Promise<bool
   }
 }
 
-/** Passe une commande en attente à « nouvelle ». Sans effet si c'est déjà fait. */
-export async function confirmerPaiement(session: string, paiement: string | null): Promise<void> {
+/**
+ * Passe une commande en attente à « nouvelle ». Renvoie vrai si elle vient
+ * d'apparaître dans le tableau, faux si elle y était déjà ou en cas d'échec.
+ */
+export async function confirmerPaiement(session: string, paiement: string | null): Promise<boolean> {
   try {
     const client = base();
-    if (!client) return;
-    const { error } = await client.rpc("confirmer_paiement", {
+    if (!client) return false;
+    const { data, error } = await client.rpc("confirmer_paiement", {
       p_session_id: session,
       p_payment_intent: paiement,
     });
     if (error) console.error(`[base] paiement ${session} non confirmé : ${error.message}`);
+    return !error && data !== null;
   } catch (erreur) {
     console.error(`[base] paiement ${session} non confirmé`, erreur);
+    return false;
   }
 }

@@ -10,33 +10,34 @@ import { RESTAURANT } from "@/data/restaurant";
 export type ResultatEmail = "envoye" | "journal" | "echec";
 
 /**
- * Envoie un e-mail à la boutique via Resend.
- * Destinataire : COMMANDES_EMAIL, sinon CONTACT_EMAIL, sinon l'e-mail de la boutique.
+ * Envoie un e-mail via Resend, au client si `destinataire` est donné, sinon à la
+ * boutique (COMMANDES_EMAIL, puis CONTACT_EMAIL, puis l'e-mail de la boutique).
  *
- * ⚠️ Sans domaine vérifié chez Resend, l'expéditeur par défaut
- * (onboarding@resend.dev) ne peut écrire qu'à l'adresse du compte Resend :
- * créer ce compte avec l'adresse qui doit recevoir les commandes.
+ * ⚠️ L'expéditeur par défaut exige que minutegourmande.app soit vérifié chez
+ * Resend. En production, une clé absente est un échec, pas un simple journal.
  */
 export async function envoyerEmail({
   sujet,
   texte,
   html,
   repondreA,
+  destinataire: client,
 }: {
   sujet: string;
   texte: string;
   html?: string;
   repondreA?: string;
+  destinataire?: string;
 }): Promise<ResultatEmail> {
   const cle = process.env.RESEND_API_KEY?.trim();
 
   if (!cle) {
     console.info(`[e-mail non envoyé : RESEND_API_KEY absente] ${sujet}\n${texte}`);
-    return "journal";
+    return process.env.NODE_ENV === "production" ? "echec" : "journal";
   }
 
   const destinataire =
-    process.env.COMMANDES_EMAIL?.trim() || process.env.CONTACT_EMAIL?.trim() || RESTAURANT.email;
+    client || process.env.COMMANDES_EMAIL?.trim() || process.env.CONTACT_EMAIL?.trim() || RESTAURANT.email;
 
   try {
     const reponse = await fetch("https://api.resend.com/emails", {
@@ -46,7 +47,7 @@ export async function envoyerEmail({
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: process.env.CONTACT_FROM?.trim() || `Site ${RESTAURANT.nom} <onboarding@resend.dev>`,
+        from: process.env.CONTACT_FROM?.trim() || `${RESTAURANT.nom} <commandes@minutegourmande.app>`,
         to: [destinataire],
         subject: sujet,
         text: texte,

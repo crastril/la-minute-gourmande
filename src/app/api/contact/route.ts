@@ -68,7 +68,7 @@ export async function POST(req: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: process.env.CONTACT_FROM ?? `Site ${RESTAURANT.nom} <onboarding@resend.dev>`,
+        from: process.env.CONTACT_FROM ?? `Site ${RESTAURANT.nom} <commandes@minutegourmande.app>`,
         to: [destinataire],
         reply_to: email,
         subject: sujet,

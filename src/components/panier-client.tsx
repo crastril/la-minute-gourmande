@@ -333,7 +333,8 @@ export function PanierClient({
               <input
                 name="email"
                 type="email"
-                placeholder="E-mail"
+                required
+                placeholder="E-mail * (pour la confirmation)"
                 className={champ}
                 autoComplete="email"
               />

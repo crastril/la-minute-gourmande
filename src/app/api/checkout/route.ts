@@ -12,7 +12,7 @@ import {
   type Produit,
 } from "@/data/menu";
 import { CRENEAUX, RESTAURANT } from "@/data/restaurant";
-import { sujetTicket, ticketHtml, ticketTexte, type Ticket } from "@/lib/commande";
+import { confirmerAuClient, sujetTicket, ticketHtml, ticketTexte, type Ticket } from "@/lib/commande";
 import { envoyerEmail } from "@/lib/email";
 import { numeroCommande } from "@/lib/format";
 import { enregistrerCommande } from "@/lib/commandes-base";
@@ -81,6 +81,14 @@ export async function POST(req: Request) {
   if (!client.prenom || !client.telephone) {
     return NextResponse.json(
       { erreur: "Prénom et téléphone sont nécessaires pour préparer la commande." },
+      { status: 400 },
+    );
+  }
+
+  // La confirmation de commande part à cette adresse.
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(client.email)) {
+    return NextResponse.json(
+      { erreur: "Merci d'indiquer un e-mail valide pour recevoir la confirmation." },
       { status: 400 },
     );
   }
@@ -212,6 +220,8 @@ export async function POST(req: Request) {
         { status: 502 },
       );
     }
+
+    await confirmerAuClient(ticket);
 
     return NextResponse.json({
       mode: "comptoir",

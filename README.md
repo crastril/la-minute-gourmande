@@ -234,7 +234,7 @@ Dans `.env.local` : `STRIPE_SECRET_KEY=sk_test_…` et `STRIPE_PUBLISHABLE_KEY=p
 8. **Enregistrer le domaine** pour Apple Pay et Google Pay (Paramètres → Domaines des moyens de paiement).
 9. **Tester avec une vraie carte** sur une petite commande, vérifier la réception de l'e-mail, puis rembourser depuis le lien de l'e-mail.
 
-**Non implémenté à ce stade** (à décider avec le client) : e-mail de confirmation au client (les reçus Stripe peuvent être activés dans les paramètres du compte), bouton de remboursement intégré au site, back-office de suivi des commandes, gestion des ruptures de stock en temps réel.
+**Non implémenté à ce stade** (à décider avec le client) : bouton de remboursement intégré au site, gestion des ruptures de stock en temps réel.
 
 ---
 

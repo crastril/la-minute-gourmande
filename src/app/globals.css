@@ -264,3 +264,8 @@
     transform: none;
   }
 }
+
+/* Tableau des commandes : plein écran sur la tablette, sans l'habillage du site. */
+body:has([data-tableau]) > :not(main) {
+  display: none;
+}

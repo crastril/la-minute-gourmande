@@ -1,4 +1,5 @@
 import { RESTAURANT } from "@/data/restaurant";
+import { envoyerEmail } from "@/lib/email";
 import { prix } from "@/lib/format";
 
 /**
@@ -118,4 +119,74 @@ export function ticketHtml(ticket: Ticket): string {
     </div>
   </body>
 </html>`;
+}
+
+/**
+ * Confirmation envoyée au client. Un échec ne remet pas la commande en cause :
+ * la boutique l'a déjà reçue, on se contente de le tracer.
+ */
+export async function confirmerAuClient(ticket: Ticket): Promise<void> {
+  const email = ticket.client.email;
+  if (!email) return;
+
+  const paye = ticket.reglement === "Payée en ligne";
+  const reglement = paye
+    ? `${prix(ticket.total)}, payé en ligne`
+    : `${prix(ticket.total)}, à régler au retrait`;
+  const adresse = `${RESTAURANT.adresse}, ${RESTAURANT.codePostal} ${RESTAURANT.ville}`;
+
+  const resultat = await envoyerEmail({
+    destinataire: email,
+    repondreA: RESTAURANT.email,
+    sujet: `Votre commande ${ticket.reference} · retrait ${ticket.creneau}`,
+    texte: [
+      `Bonjour ${ticket.client.prenom ?? ""},`.replace(" ,", ","),
+      "",
+      `Votre commande ${ticket.reference} est bien enregistrée.`,
+      `Retrait : ${ticket.creneau}, ${adresse}`,
+      "",
+      ...ticket.lignes.map(
+        (l) => `${l.quantite} × ${l.nom}${l.detail ? ` (${l.detail})` : ""} — ${prix(l.montant)}`,
+      ),
+      "",
+      `Total : ${reglement}`,
+      ticket.note ? `Votre note : ${ticket.note}` : null,
+      "",
+      `Un changement ou une question ? Appelez-nous au ${RESTAURANT.telephone}.`,
+      RESTAURANT.nom,
+    ]
+      .filter((ligne): ligne is string => ligne !== null)
+      .join("\n"),
+    html: `<!doctype html>
+<html lang="fr">
+  <body style="margin:0;background:#faf0e7;font-family:Arial,Helvetica,sans-serif;color:#171513">
+    <div style="max-width:560px;margin:0 auto;padding:24px">
+      <div style="background:#171513;color:#faf0e7;border-radius:14px 14px 0 0;padding:20px 24px">
+        <div style="font-size:14px;color:#f4d8b3">${echapper(RESTAURANT.nom)}</div>
+        <div style="font-size:24px;font-weight:bold;margin-top:6px">Commande enregistrée</div>
+      </div>
+      <div style="background:#fffaf4;border:1px solid #e8dccb;border-top:0;border-radius:0 0 14px 14px;padding:20px 24px;font-size:15px;line-height:1.6">
+        <p style="margin:0 0 12px">Bonjour ${echapper(ticket.client.prenom ?? "")},</p>
+        <p style="margin:0">À récupérer à <strong>${echapper(ticket.creneau)}</strong>, ${echapper(adresse)}.<br>
+        Votre numéro de commande : <strong>${echapper(ticket.reference)}</strong></p>
+        <table style="width:100%;border-collapse:collapse;margin-top:16px">${ticket.lignes
+          .map(
+            (l) => `<tr>
+          <td style="padding:8px 0;border-bottom:1px dashed #d9cdbd">${l.quantite} × ${echapper(l.nom)}${l.detail ? `<br><span style="color:#4b423a;font-size:14px">${echapper(l.detail)}</span>` : ""}</td>
+          <td style="padding:8px 0;border-bottom:1px dashed #d9cdbd;text-align:right;white-space:nowrap">${prix(l.montant)}</td>
+        </tr>`,
+          )
+          .join("")}</table>
+        <p style="margin:14px 0 0;font-weight:bold">Total : ${reglement}</p>
+        ${ticket.note ? `<p style="margin:12px 0 0">Votre note : ${echapper(ticket.note)}</p>` : ""}
+        <p style="margin:18px 0 0;color:#4b423a">Un changement ou une question ? Appelez-nous au <a href="tel:${RESTAURANT.telephoneLien}" style="color:#b8410f">${RESTAURANT.telephone}</a>.</p>
+      </div>
+    </div>
+  </body>
+</html>`,
+  });
+
+  if (resultat === "echec") {
+    console.error(`[e-mail] confirmation au client non envoyée pour ${ticket.reference}`);
+  }
 }

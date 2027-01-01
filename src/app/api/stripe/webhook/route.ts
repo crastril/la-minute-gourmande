@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-import { sujetTicket, ticketHtml, ticketTexte, type Ticket } from "@/lib/commande";
+import { confirmerAuClient, sujetTicket, ticketHtml, ticketTexte, type Ticket } from "@/lib/commande";
 import { confirmerPaiement } from "@/lib/commandes-base";
 import { envoyerEmail } from "@/lib/email";
 import { resoudreCleSecrete } from "@/lib/stripe";
@@ -19,7 +19,7 @@ import { resoudreCleSecrete } from "@/lib/stripe";
  * Seule la clé secrète est nécessaire ici : une clé publique mal configurée ne
  * doit pas empêcher de transmettre à la boutique une commande déjà payée.
  *
- * En cas d'échec (Stripe injoignable, e-mail refusé), on répond 500 : Stripe
+ * En cas d'échec (Stripe injoignable, ni base ni e-mail), on répond 500 : Stripe
  * renvoie alors l'événement plus tard. Un renvoi peut produire un e-mail en
  * double, jamais une commande perdue.
  */
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
     const meta = session.metadata ?? {};
 
     // La commande apparaît alors sur la page /commandes.
-    await confirmerPaiement(
+    const affichee = await confirmerPaiement(
       session.id,
       typeof session.payment_intent === "string" ? session.payment_intent : null,
     );
@@ -116,9 +116,12 @@ export async function POST(req: Request) {
       repondreA: session.customer_details?.email ?? undefined,
     });
 
-    if (envoi === "echec") {
+    // Ni tableau ni e-mail : la boutique ne sait rien, Stripe doit réessayer.
+    if (envoi === "echec" && !affichee) {
       return NextResponse.json({ erreur: "E-mail non transmis." }, { status: 500 });
     }
+
+    await confirmerAuClient(ticket);
 
     console.info(`[webhook] commande ${ticket.reference} payée — e-mail ${envoi}`);
     return NextResponse.json({ recu: true });
