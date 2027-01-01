@@ -65,6 +65,15 @@ export function SiteHeader() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!ouvert) return;
+    const surTouche = (evenement: KeyboardEvent) => {
+      if (evenement.key === "Escape") setOuvertSur(null);
+    };
+    window.addEventListener("keydown", surTouche);
+    return () => window.removeEventListener("keydown", surTouche);
+  }, [ouvert]);
+
   return (
     <>
       {/* Bandeau noir, comme le bas de l'enseigne : téléphone et adresse. */}
@@ -105,7 +114,7 @@ export function SiteHeader() {
             : "bg-papier"
         }`}
       >
-        <div className="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between gap-6 px-5 sm:px-8">
+        <div className="mx-auto flex h-(--hauteur-entete) max-w-[1240px] items-center justify-between gap-6 px-5 sm:px-8">
           <Link href="/" aria-label={`${RESTAURANT.nom} — accueil`}>
             <Logo />
           </Link>
@@ -140,7 +149,7 @@ export function SiteHeader() {
 
             <Link
               href="/panier"
-              className="group flex items-center gap-2.5 rounded-full bg-encre py-1.5 pr-1.5 pl-4 font-display text-[0.95rem] font-semibold tracking-[0.1em] text-papier uppercase transition-colors hover:bg-orange hover:text-encre"
+              className="group hidden items-center gap-2.5 rounded-full lg:flex bg-encre py-1.5 pr-1.5 pl-4 font-display text-[0.95rem] font-semibold tracking-[0.1em] text-papier uppercase transition-colors hover:bg-orange hover:text-encre"
             >
               Panier
               <span
@@ -159,7 +168,7 @@ export function SiteHeader() {
               onClick={() => setOuvertSur(ouvert ? null : chemin)}
               aria-expanded={ouvert}
               aria-controls="menu-mobile"
-              className="grid size-10 place-items-center rounded-full border-2 border-encre lg:hidden"
+              className="grid size-11 place-items-center rounded-full border-2 border-encre lg:hidden"
             >
               <span className="sr-only">{ouvert ? "Fermer le menu" : "Ouvrir le menu"}</span>
               <span aria-hidden className="flex w-4 flex-col gap-[3px]">
@@ -181,21 +190,41 @@ export function SiteHeader() {
           </div>
         </div>
 
-        <div id="menu-mobile" hidden={!ouvert} className="border-t border-encre/10 bg-papier lg:hidden">
+        <div id="menu-mobile" hidden={!ouvert} className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--hauteur-entete))] overflow-y-auto border-t border-encre/10 bg-papier shadow-[0_24px_40px_-20px_rgba(23,21,19,0.35)] lg:hidden">
           <nav aria-label="Navigation mobile" className="mx-auto max-w-[1240px] px-5 py-4 sm:px-8">
             {LIENS.map((lien, i) => (
               <Link
                 key={lien.href}
                 href={lien.href}
+                onClick={() => setOuvertSur(null)}
+                aria-current={chemin === lien.href ? "page" : undefined}
                 className="flex items-baseline justify-between border-b border-dashed border-encre/15 py-4 font-titre text-3xl text-encre uppercase last:border-0"
               >
                 {lien.libelle}
                 <span className="chiffres text-sm text-orange-fonce">0{i + 1}</span>
               </Link>
             ))}
+            <a
+              href={`tel:${RESTAURANT.telephoneLien}`}
+              className="my-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-encre px-6 font-display text-[1.05rem] font-semibold tracking-[0.08em] text-papier"
+            >
+              <IconeTelephone className="size-5 text-orange" />
+              Appeler le {RESTAURANT.telephone}
+            </a>
           </nav>
         </div>
       </header>
+
+      {/* Voile : toucher à côté du menu le referme. */}
+      {ouvert && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Fermer le menu"
+          onClick={() => setOuvertSur(null)}
+          className="fixed inset-0 z-[35] bg-encre/40 lg:hidden"
+        />
+      )}
     </>
   );
 }

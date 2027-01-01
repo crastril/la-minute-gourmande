@@ -257,7 +257,7 @@ export default function Accueil() {
       </section>
 
       {/* ——— La réservation en trois étapes ——— */}
-      <section className="mx-auto max-w-[1240px] px-5 py-24 sm:px-8">
+      <section className="mx-auto max-w-[1240px] px-5 py-14 sm:py-24 sm:px-8">
         <Reveal className="flex flex-col items-start gap-4">
           <p className="sur-titre">La réservation du midi</p>
           <h2 className="max-w-[16ch] text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
@@ -265,10 +265,10 @@ export default function Accueil() {
           </h2>
         </Reveal>
 
-        <ol className="mt-14 grid gap-5 md:grid-cols-3">
+        <ol className="mt-8 grid gap-5 sm:mt-14 md:grid-cols-3">
           {ETAPES.map(({ numero, Icone, titre, texte }, i) => (
             <Reveal as="li" key={numero} delai={i * 110}>
-              <div className="relative h-full rounded-[18px] border-2 border-dashed border-encre/20 bg-carte p-8">
+              <div className="relative h-full rounded-[18px] border-2 border-dashed border-encre/20 bg-carte p-6 sm:p-8">
                 <span
                   aria-hidden
                   className="absolute top-6 right-7 font-titre text-4xl text-encre/10"
@@ -287,7 +287,7 @@ export default function Accueil() {
       </section>
 
       {/* ——— À réserver aujourd'hui ——— */}
-      <section className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8">
+      <section className="mx-auto max-w-[1240px] px-5 pb-14 sm:pb-24 sm:px-8">
         <Reveal className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col items-start gap-4">
             <p className="sur-titre">Pour le midi</p>
@@ -304,7 +304,7 @@ export default function Accueil() {
           </Link>
         </Reveal>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-7 grid gap-3 sm:mt-12 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {duJour.map((produit, i) => (
             <Reveal key={produit.id} delai={i * 90}>
               <MenuCard produit={produit} />
@@ -318,7 +318,7 @@ export default function Accueil() {
         <Rameau className="pointer-events-none absolute -top-4 left-[4%] h-40 w-28 -rotate-12 text-framboise/25" />
         <Rameau className="pointer-events-none absolute right-[5%] bottom-6 h-36 w-24 rotate-[160deg] text-framboise/20" />
 
-        <div className="relative mx-auto max-w-[1240px] px-5 py-24 sm:px-8">
+        <div className="relative mx-auto max-w-[1240px] px-5 py-14 sm:py-24 sm:px-8">
           <Reveal className="flex flex-col items-center text-center [--sur-titre-couleur:var(--color-framboise-fonce)]">
             <p className="sur-titre">Sans réservation</p>
             <h2 className="mt-4 text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95]">
@@ -356,7 +356,7 @@ export default function Accueil() {
       </section>
 
       {/* ——— Nous trouver ——— */}
-      <section className="mx-auto max-w-[1240px] px-5 py-24 sm:px-8">
+      <section className="mx-auto max-w-[1240px] px-5 py-14 sm:py-24 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <Reveal>
             <div className="rounded-[22px] bg-encre p-8 text-papier sm:p-10 [--sur-titre-couleur:var(--color-orange)]">

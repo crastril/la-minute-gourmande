@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 const champ =
-  "w-full rounded-ticket border border-encre/15 bg-papier px-4 py-3 text-sm text-encre placeholder:text-encre-pale transition-colors focus:border-orange/60 focus:outline-none";
+  "w-full rounded-ticket border border-encre/15 bg-papier px-4 py-3 text-base sm:text-sm text-encre placeholder:text-encre-pale transition-colors focus:border-orange/60 focus:outline-none";
 
 export function FormulaireContact() {
   const [etat, setEtat] = useState<"repos" | "envoi" | "envoye">("repos");

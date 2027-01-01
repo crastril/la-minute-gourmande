@@ -10,11 +10,11 @@ export const metadata: Metadata = {
 
 export default function Contact() {
   return (
-    <section className="mx-auto max-w-[1240px] px-5 pt-16 pb-24 sm:px-8 sm:pt-24">
+    <section className="mx-auto max-w-[1240px] px-5 pt-10 pb-12 sm:pb-24 sm:px-8 sm:pt-24">
       <p className="sur-titre animate-rise">Nous écrire</p>
       <h1 className="animate-veil mt-6 text-[clamp(2.6rem,8vw,6rem)] leading-[0.9]">Contact</h1>
 
-      <div className="mt-14 grid gap-12 lg:grid-cols-[0.85fr_1fr] lg:items-start">
+      <div className="mt-8 grid sm:mt-14 gap-12 lg:grid-cols-[0.85fr_1fr] lg:items-start">
         <Reveal className="flex flex-col gap-10">
           <div>
             <h2 className="sur-titre mb-4">L&apos;adresse</h2>

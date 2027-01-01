@@ -23,29 +23,6 @@ function base() {
   });
 }
 
-/** Date du jour en Martinique, au format AAAA-MM-JJ. */
-export function jourMartinique(date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Martinique" }).format(date);
-}
-
-/**
- * Jour de retrait d'un créneau « 12h15 » : aujourd'hui s'il est encore à venir,
- * sinon le prochain jour d'ouverture (la boutique est fermée le dimanche).
- */
-export function jourRetrait(creneau: string, maintenant = new Date()): string {
-  const heure = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "America/Martinique",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(maintenant);
-
-  // Midi UTC : on ne manipule que la date, sans risque de changement de jour.
-  const jour = new Date(`${jourMartinique(maintenant)}T12:00:00Z`);
-  if (creneau.replace("h", ":") <= heure) jour.setUTCDate(jour.getUTCDate() + 1);
-  if (jour.getUTCDay() === 0) jour.setUTCDate(jour.getUTCDate() + 1);
-  return jour.toISOString().slice(0, 10);
-}
-
 export type CommandeAEnregistrer = {
   reference: string;
   /** Jour de retrait, AAAA-MM-JJ. */

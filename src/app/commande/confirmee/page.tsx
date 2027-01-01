@@ -4,6 +4,7 @@ import Stripe from "stripe";
 import { ViderPanier } from "@/components/vider-panier";
 import { RESTAURANT } from "@/data/restaurant";
 import { prix } from "@/lib/format";
+import { jourLisible } from "@/lib/retrait";
 import { resoudreCleSecrete } from "@/lib/stripe";
 
 export const metadata: Metadata = {
@@ -12,9 +13,9 @@ export const metadata: Metadata = {
 };
 
 type Etat =
-  | { type: "comptoir"; ref?: string; creneau?: string; total?: number }
-  | { type: "payee"; ref: string; creneau: string; total: number }
-  | { type: "validation"; ref: string; creneau: string; total: number }
+  | { type: "comptoir"; ref?: string; jour?: string; creneau?: string; total?: number }
+  | { type: "payee"; ref: string; jour?: string; creneau: string; total: number }
+  | { type: "validation"; ref: string; jour?: string; creneau: string; total: number }
   | { type: "non-aboutie" }
   | { type: "introuvable" };
 
@@ -31,6 +32,7 @@ async function etatPaiement(sessionId: string): Promise<Etat> {
     const session = await new Stripe(cleStripe.cle).checkout.sessions.retrieve(sessionId);
     const infos = {
       ref: session.metadata?.reference || "—",
+      jour: session.metadata?.jour,
       creneau: session.metadata?.creneau || "—",
       total: session.amount_total ?? 0,
     };
@@ -49,13 +51,19 @@ async function etatPaiement(sessionId: string): Promise<Etat> {
 export default async function Confirmee({
   searchParams,
 }: {
-  searchParams: Promise<{ ref?: string; creneau?: string; total?: string; session_id?: string }>;
+  searchParams: Promise<{
+    ref?: string;
+    jour?: string;
+    creneau?: string;
+    total?: string;
+    session_id?: string;
+  }>;
 }) {
-  const { ref, creneau, total, session_id } = await searchParams;
+  const { ref, jour, creneau, total, session_id } = await searchParams;
 
   const etat: Etat = session_id
     ? await etatPaiement(session_id)
-    : { type: "comptoir", ref, creneau, total: Number(total) };
+    : { type: "comptoir", ref, jour, creneau, total: Number(total) };
 
   if (etat.type === "non-aboutie" || etat.type === "introuvable") {
     return (
@@ -107,7 +115,10 @@ export default async function Confirmee({
           <dl className="divide-y divide-dashed divide-encre/12">
             {[
               { cle: "Référence", valeur: etat.ref ?? "—" },
-              { cle: "Retrait à", valeur: etat.creneau ?? "—" },
+              {
+                cle: "Retrait",
+                valeur: [jourLisible(etat.jour), etat.creneau].filter(Boolean).join(" à ") || "—",
+              },
               {
                 cle: "Montant",
                 valeur: Number.isFinite(montant) && montant > 0 ? prix(montant) : "—",

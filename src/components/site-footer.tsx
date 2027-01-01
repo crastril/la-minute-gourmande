@@ -7,7 +7,7 @@ import { HORAIRES, RESTAURANT } from "@/data/restaurant";
 /** Bandeau noir déchiré, comme le pied de l'affiche et de l'enseigne. */
 export function SiteFooter() {
   return (
-    <footer className="bord-dechire mt-32 bg-encre pt-8 text-papier [--sur-titre-couleur:var(--color-orange)]">
+    <footer className="bord-dechire mt-16 sm:mt-32 bg-encre pt-8 text-papier [--sur-titre-couleur:var(--color-orange)]">
       <div className="mx-auto grid max-w-[1240px] gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.2fr_1fr_1fr]">
         <div className="flex flex-col gap-5">
           <Logo taille={76} clair />
@@ -88,7 +88,7 @@ export function SiteFooter() {
           <p className="font-display tracking-wide">
             © {new Date().getFullYear()} {RESTAURANT.nom} {RESTAURANT.suffixe}
           </p>
-          <nav className="flex gap-5 font-display tracking-wide">
+          <nav className="flex gap-5 font-display tracking-wide [&>a]:py-2">
             <Link href="/cgv" className="transition-colors hover:text-orange">
               CGV
             </Link>

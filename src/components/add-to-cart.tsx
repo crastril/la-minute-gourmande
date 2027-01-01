@@ -33,7 +33,7 @@ export function AddToCart({
   };
 
   const base =
-    "group/btn relative overflow-hidden rounded-ticket text-sm transition-all duration-300 active:scale-[0.97]";
+    "group/btn relative overflow-hidden min-h-11 rounded-ticket text-sm transition-all duration-300 active:scale-[0.97]";
 
   return (
     <button
@@ -49,7 +49,7 @@ export function AddToCart({
       <span
         aria-hidden
         className={`flex items-center justify-center gap-1.5 transition-transform duration-300 ${
-          confirme ? "-translate-y-7" : ""
+          confirme ? "-translate-y-9" : ""
         }`}
       >
         Ajouter
@@ -58,7 +58,7 @@ export function AddToCart({
       <span
         aria-hidden
         className={`chiffres absolute inset-0 flex items-center justify-center text-[0.7rem] tracking-widest uppercase transition-transform duration-300 ${
-          confirme ? "translate-y-0" : "translate-y-7"
+          confirme ? "translate-y-0" : "translate-y-11"
         }`}
       >
         Au panier ✓

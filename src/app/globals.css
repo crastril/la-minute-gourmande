@@ -33,6 +33,7 @@
 
   --animate-rise: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-veil: veil 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-pop: pop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tick: tick 1s steps(2, jump-none) infinite;
   --animate-defile: defile 38s linear infinite;
 
@@ -54,6 +55,11 @@
     to {
       opacity: 1;
       clip-path: inset(0 0 -20% 0);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(1.7);
     }
   }
   @keyframes tick {
@@ -84,8 +90,16 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    --hauteur-entete: 64px;
+    /* Les ancres et les champs en erreur s'arrêtent sous l'en-tête collant. */
+    scroll-padding-top: var(--hauteur-entete);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (min-width: 64rem) {
+    html {
+      --hauteur-entete: 72px;
+    }
   }
 
   /* La page ne défile pas derrière une fenêtre modale ouverte (composition de menu). */
@@ -98,6 +112,8 @@
     color: var(--color-encre);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* Encoche de l'iPhone en mode paysage. */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 
   ::selection {
@@ -139,7 +155,6 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
     }
   }
 }
@@ -262,6 +277,29 @@
   &[data-visible="true"] {
     opacity: 1;
     transform: none;
+  }
+
+  /* Sur téléphone on fait défiler vite : le contenu est là tout de suite. */
+  @media (max-width: 39.99rem) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Même logique pour les titres : pas de page vide à l'arrivée sur téléphone. */
+@media (max-width: 39.99rem) {
+  .animate-rise,
+  .animate-veil {
+    animation-duration: 0.35s;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Place réservée à la barre d'onglets, pour ne pas masquer le bas du pied de page. */
+@media (max-width: 63.99rem) {
+  body:has([data-barre-mobile]) > footer {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   }
 }
 

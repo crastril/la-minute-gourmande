@@ -48,7 +48,7 @@ const SECTIONS = [
 
 export default function MentionsLegales() {
   return (
-    <section className="mx-auto max-w-[760px] px-5 pt-16 pb-24 sm:px-8 sm:pt-24">
+    <section className="mx-auto max-w-[760px] px-5 pt-10 pb-12 sm:pb-24 sm:px-8 sm:pt-24">
       <p className="sur-titre">Informations légales</p>
       <h1 className="mt-5 text-[clamp(2.2rem,6vw,3.6rem)] leading-[0.95]">Mentions légales</h1>
 

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePanier } from "@/components/cart-provider";
 import { prix } from "@/lib/format";
 
-/** Rappel de panier ancré en bas de la carte, une fois un article ajouté. */
+/** Rappel de panier ancré en bas de la carte, une fois un article ajouté.
+ *  Grand écran seulement : sur mobile, la barre d'onglets joue ce rôle. */
 export function PanierFlottant() {
   const { nombreArticles, total, hydrate } = usePanier();
   const visible = hydrate && nombreArticles > 0;
@@ -12,7 +13,7 @@ export function PanierFlottant() {
   return (
     <div
       aria-hidden={!visible}
-      className={`fixed inset-x-0 bottom-0 z-40 px-4 pb-4 transition-all duration-500 ${
+      className={`fixed inset-x-0 bottom-0 z-40 hidden lg:block px-4 pb-4 transition-all duration-500 ${
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
       }`}
     >

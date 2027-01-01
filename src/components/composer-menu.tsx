@@ -60,7 +60,7 @@ export function ComposerMenu({ produit }: { produit: Produit }) {
         type="button"
         onClick={ouvrir}
         aria-haspopup="dialog"
-        className="rounded-ticket border border-encre/15 px-4 py-2 text-sm text-encre transition-all duration-300 hover:border-orange/60 hover:bg-orange/10 hover:text-orange-fonce active:scale-[0.97]"
+        className="min-h-11 rounded-ticket border border-encre/15 px-4 py-2 text-sm text-encre transition-all duration-300 hover:border-orange/60 hover:bg-orange/10 hover:text-orange-fonce active:scale-[0.97]"
       >
         {confirme ? "Menu ajouté ✓" : "Composer mon menu"}
       </button>
@@ -75,9 +75,9 @@ export function ComposerMenu({ produit }: { produit: Produit }) {
           // Un clic sur le fond (hors du contenu) ferme la fenêtre.
           if (evenement.target === evenement.currentTarget) fermer();
         }}
-        className="m-auto w-[min(640px,calc(100vw-2rem))] max-w-none overflow-hidden rounded-[22px] bg-papier p-0 text-encre shadow-[0_30px_80px_-20px_rgba(23,21,19,0.45)] backdrop:bg-encre/60 backdrop:backdrop-blur-sm"
+        className="mx-auto mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-[22px] bg-papier sm:m-auto sm:w-[min(640px,calc(100vw-2rem))] sm:rounded-[22px] p-0 text-encre shadow-[0_30px_80px_-20px_rgba(23,21,19,0.45)] backdrop:bg-encre/60 backdrop:backdrop-blur-sm"
       >
-        <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+        <div className="flex max-h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-2rem)] flex-col">
           <header className="flex items-start justify-between gap-4 border-b border-dashed border-encre/20 px-6 py-5">
             <div>
               <p className="sur-titre">Composez votre menu</p>
@@ -93,13 +93,13 @@ export function ComposerMenu({ produit }: { produit: Produit }) {
               type="button"
               onClick={fermer}
               aria-label="Fermer"
-              className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-encre text-lg leading-none transition-colors hover:bg-encre hover:text-papier"
+              className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-encre text-lg leading-none transition-colors hover:bg-encre hover:text-papier"
             >
               ✕
             </button>
           </header>
 
-          <div className="flex-1 space-y-8 overflow-y-auto px-6 py-6">
+          <div className="flex-1 space-y-8 overflow-y-auto overscroll-contain px-6 py-6">
             <fieldset>
               <legend className="sur-titre mb-3">1 · Votre plat</legend>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -164,7 +164,7 @@ export function ComposerMenu({ produit }: { produit: Produit }) {
             </fieldset>
           </div>
 
-          <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-encre/20 bg-carte px-6 py-4">
+          <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-encre/20 bg-carte px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div>
               <p className="font-display text-[0.75rem] font-semibold tracking-[0.18em] text-encre-pale uppercase">
                 {complet ? "Total du menu" : "À partir de"}

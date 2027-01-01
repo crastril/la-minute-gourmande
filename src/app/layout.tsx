@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Barlow, Barlow_Condensed, Kaushan_Script } from "next/font/google";
+import { BarreMobile } from "@/components/barre-mobile";
 import { CartProvider } from "@/components/cart-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -71,6 +72,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#faf0e7",
   colorScheme: "light",
+  // Donne accès aux marges de sécurité de l'iPhone (barre d'onglets en bas).
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -92,6 +95,7 @@ export default function RootLayout({
           <SiteHeader />
           <main id="contenu">{children}</main>
           <SiteFooter />
+          <BarreMobile />
         </CartProvider>
       </body>
     </html>

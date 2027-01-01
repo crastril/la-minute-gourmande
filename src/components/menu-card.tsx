@@ -17,7 +17,7 @@ function Action({ produit }: { produit: Produit }) {
 
 /**
  * Un produit de la carte.
- *  — `carte` : grande carte illustrée (menus, plats, burgers) ;
+ *  — `carte` : grande carte illustrée (menus, plats, burgers), vignette à gauche sur mobile ;
  *  — `ligne` : ligne de prix compacte, comme sur le menu imprimé (le reste).
  */
 export function MenuCard({
@@ -42,21 +42,21 @@ export function MenuCard({
   }
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-ticket border border-encre/10 bg-carte/60 transition-colors duration-500 hover:border-orange/35">
-      <div className="relative aspect-[5/3] overflow-hidden">
+    <article className="group flex h-full overflow-hidden sm:flex-col rounded-ticket border border-encre/10 bg-carte/60 transition-colors duration-500 hover:border-orange/35">
+      <div className="relative w-28 shrink-0 overflow-hidden sm:aspect-[5/3] sm:w-auto">
         <DishVisual
           produit={produit}
           className="transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          sizes="(max-width: 640px) 112px, (max-width: 1024px) 50vw, 33vw"
         />
         {produit.populaire && (
-          <span className="chiffres absolute top-3 left-3 z-10 rounded-ticket bg-papier/75 px-2 py-1 text-[0.6rem] tracking-[0.18em] text-orange-fonce uppercase backdrop-blur-sm">
+          <span className="chiffres absolute top-2 left-2 sm:top-3 sm:left-3 z-10 rounded-ticket bg-papier/75 px-2 py-1 text-[0.6rem] tracking-[0.18em] text-orange-fonce uppercase backdrop-blur-sm">
             Le préféré
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4 sm:gap-3 sm:p-5">
         <div className="flex items-baseline justify-between gap-4">
           <h3 className="font-display text-xl text-encre">{produit.nom}</h3>
           <span className="chiffres shrink-0 text-sm text-orange-fonce">{libellePrix}</span>

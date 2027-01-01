@@ -15,12 +15,15 @@ import { CRENEAUX, RESTAURANT } from "@/data/restaurant";
 import { confirmerAuClient, sujetTicket, ticketHtml, ticketTexte, type Ticket } from "@/lib/commande";
 import { envoyerEmail } from "@/lib/email";
 import { numeroCommande } from "@/lib/format";
-import { enregistrerCommande, jourRetrait } from "@/lib/commandes-base";
+import { enregistrerCommande } from "@/lib/commandes-base";
+import { jourRetrait } from "@/lib/retrait";
 import { resoudreCleStripe } from "@/lib/stripe";
 
 type Corps = {
   lignes?: { id?: unknown; quantite?: unknown; choix?: unknown }[];
   creneau?: unknown;
+  /** Jour de retrait affiché au client dans le panier. */
+  jour?: unknown;
   note?: unknown;
   paiement?: unknown;
   /** Acceptation des conditions générales de vente (case du panier). */
@@ -158,6 +161,15 @@ export async function POST(req: Request) {
 
   const jour = jourRetrait(creneau);
 
+  // L'heure choisie a pu passer pendant la saisie : on ne décale pas la commande
+  // au prochain jour d'ouverture sans que le client l'ait vu.
+  if (typeof corps.jour === "string" && corps.jour !== jour) {
+    return NextResponse.json(
+      { erreur: `Le créneau de ${creneau} vient de passer. Choisissez-en un autre.` },
+      { status: 409 },
+    );
+  }
+
   const enregistrer = (reglement: "comptoir" | "en_ligne", sessionStripe?: string) =>
     enregistrerCommande({
       reference,
@@ -229,7 +241,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       mode: "comptoir",
-      url: `/commande/confirmee?ref=${reference}&creneau=${encodeURIComponent(creneau)}&total=${total}`,
+      url: `/commande/confirmee?ref=${reference}&jour=${jour}&creneau=${encodeURIComponent(creneau)}&total=${total}`,
     });
   };
 
