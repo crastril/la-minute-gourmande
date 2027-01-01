@@ -3,10 +3,16 @@
 import {
   CheckoutElementsProvider,
   ContactDetailsElement,
+  ExpressCheckoutElement,
   PaymentElement,
   useCheckoutElements,
 } from "@stripe/react-stripe-js/checkout";
-import { loadStripe, type Appearance, type Stripe } from "@stripe/stripe-js";
+import {
+  loadStripe,
+  type Appearance,
+  type Stripe,
+  type StripeExpressCheckoutElementConfirmEvent,
+} from "@stripe/stripe-js";
 import { useState } from "react";
 import { prix } from "@/lib/format";
 
@@ -17,6 +23,9 @@ import { prix } from "@/lib/format";
  *   touchent jamais notre serveur.
  * - Le champ e-mail (Contact Details Element) active Link : un client déjà
  *   inscrit reçoit un code et retrouve sa carte enregistrée.
+ * - Apple Pay et Google Pay ont leurs propres boutons (Express Checkout
+ *   Element), affichés dès que l'appareil les accepte. Le domaine doit être
+ *   enregistré dans Stripe → Paramètres → Domaines des moyens de paiement.
  * - 3D Secure est géré par Stripe ; après validation, Stripe renvoie vers la
  *   page de confirmation, qui revérifie le paiement côté serveur.
  */
@@ -96,6 +105,7 @@ function FormulairePaiement({ total, onRetour }: { total: number; onRetour: () =
   const etat = useCheckoutElements();
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [expressDisponible, setExpressDisponible] = useState(false);
 
   if (etat.type === "loading") {
     return (
@@ -139,6 +149,17 @@ function FormulairePaiement({ total, onRetour }: { total: number; onRetour: () =
     }
   }
 
+  async function payerExpress(evenement: StripeExpressCheckoutElementConfirmEvent) {
+    setErreur(null);
+    setEnvoi(true);
+
+    const resultat = await checkout.confirm({ expressCheckoutConfirmEvent: evenement });
+    if (resultat.type === "error") {
+      setErreur(resultat.error.message);
+      setEnvoi(false);
+    }
+  }
+
   return (
     <form onSubmit={payer} className="rounded-ticket border border-encre/12 bg-carte/50 p-6 sm:p-8">
       <div className="flex items-start justify-between gap-4">
@@ -157,8 +178,37 @@ function FormulairePaiement({ total, onRetour }: { total: number; onRetour: () =
       </div>
 
       <div className="mt-6 flex flex-col gap-5">
+        {/* Toujours monté : c'est Stripe qui dit si l'appareil a un portefeuille. */}
+        <ExpressCheckoutElement
+          options={{
+            buttonHeight: 48,
+            buttonTheme: { applePay: "black", googlePay: "black" },
+            buttonType: { applePay: "plain", googlePay: "plain" },
+            layout: { maxColumns: 2, maxRows: 0, overflow: "never" },
+            paymentMethodOrder: ["applePay", "googlePay"],
+            paymentMethods: {
+              applePay: "always",
+              googlePay: "always",
+              link: "never",
+              amazonPay: "never",
+              klarna: "never",
+              paypal: "never",
+            },
+          }}
+          onReady={({ availablePaymentMethods }) =>
+            setExpressDisponible(
+              Boolean(availablePaymentMethods?.applePay || availablePaymentMethods?.googlePay),
+            )
+          }
+          onConfirm={payerExpress}
+        />
+        {expressDisponible && (
+          <p className="text-center text-sm text-encre-pale">ou payer par carte</p>
+        )}
         <ContactDetailsElement />
-        <PaymentElement options={{ layout: "tabs" }} />
+        <PaymentElement
+          options={{ layout: "tabs", wallets: { applePay: "never", googlePay: "never" } }}
+        />
       </div>
 
       {erreur && (

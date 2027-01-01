@@ -3,7 +3,7 @@
  *
  * Coordonnées reprises de l'enseigne extérieure et de l'affiche d'ouverture
  * fournies par le client (dossier `identité/`).
- * ⚠️ Restent à confirmer : le domaine du site et les horaires d'ouverture.
+ * ⚠️ Restent à confirmer : les horaires d'ouverture.
  */
 export const RESTAURANT = {
   nom: "Minute Gourmande",
@@ -20,8 +20,8 @@ export const RESTAURANT = {
   email: "minutegourmande.fwi@gmail.com",
   instagram: "https://instagram.com/minutegourmande.fwi",
   instagramPseudo: "minutegourmande.fwi",
-  /** ⚠️ Domaine non encore réservé : à confirmer avant la mise en ligne. */
-  url: "https://minutegourmande.fr",
+  /** Domaine réservé sur Vercel. */
+  url: "https://minutegourmande.app",
   /** Grande ouverture annoncée sur l'affiche. */
   ouverture: "2026-09-03",
   /** Temps de préparation annoncé pour une commande de restauration. */
