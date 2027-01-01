@@ -235,20 +235,7 @@ export const PRODUITS: Produit[] = [
   ...GLACES,
 ];
 
-/**
- * ⚠️ TEMPORAIRE — essai du paiement réel, à retirer avant l'ouverture avec la
- * page /plat-test. Commandable, mais absent de PRODUITS : il n'apparaît donc ni
- * sur la carte ni sur l'accueil. 0,50 € est le minimum accepté par Stripe.
- */
-export const PLAT_TEST: Produit = {
-  id: "plat-test",
-  nom: "TEST — ne pas préparer",
-  prix: 50,
-  categorie: "plats",
-  description: "Essai du paiement en ligne.",
-};
-
-export const CATALOGUE = new Map([...PRODUITS, PLAT_TEST].map((p) => [p.id, p]));
+export const CATALOGUE = new Map(PRODUITS.map((p) => [p.id, p]));
 
 const COMMANDABLES = new Set(
   CATEGORIES.filter((c) => c.commandable).map((c) => c.id as CategorieId),
