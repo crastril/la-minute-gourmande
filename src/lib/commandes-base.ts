@@ -48,6 +48,8 @@ export function jourRetrait(creneau: string, maintenant = new Date()): string {
 
 export type CommandeAEnregistrer = {
   reference: string;
+  /** Jour de retrait, AAAA-MM-JJ. */
+  jour: string;
   creneau: string;
   reglement: "comptoir" | "en_ligne";
   total: number;
@@ -71,7 +73,7 @@ export async function enregistrerCommande(c: CommandeAEnregistrer): Promise<bool
     const { error } = (await base()?.rpc("creer_commande", {
       p_commande: {
         reference: c.reference,
-        jour_retrait: jourRetrait(c.creneau),
+        jour_retrait: c.jour,
         creneau: c.creneau,
         statut: c.sessionStripe ? "en_attente_paiement" : "nouvelle",
         reglement: c.reglement,

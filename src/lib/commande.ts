@@ -1,6 +1,7 @@
 import { RESTAURANT } from "@/data/restaurant";
 import { envoyerEmail } from "@/lib/email";
 import { prix } from "@/lib/format";
+import { urlSite } from "@/lib/site";
 
 /**
  * Récapitulatif d'une commande, tel que la boutique le reçoit par e-mail.
@@ -9,6 +10,8 @@ import { prix } from "@/lib/format";
  */
 export type Ticket = {
   reference: string;
+  /** Jour de retrait, AAAA-MM-JJ. */
+  jour?: string;
   creneau: string;
   reglement: "Payée en ligne" | "À régler au retrait";
   /** Total en centimes. */
@@ -40,14 +43,31 @@ function nomClient(ticket: Ticket): string {
   return [ticket.client.prenom, ticket.client.nom].filter(Boolean).join(" ") || "—";
 }
 
+/** « vendredi 1 janvier », ou une chaîne vide si le jour est inconnu. */
+function jourLisible(ticket: Ticket): string {
+  if (!ticket.jour) return "";
+  return new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${ticket.jour}T12:00:00Z`));
+}
+
+/** « vendredi 1 janvier à 12h15 ». */
+function retrait(ticket: Ticket): string {
+  const jour = jourLisible(ticket);
+  return jour ? `${jour} à ${ticket.creneau}` : ticket.creneau;
+}
+
 export function sujetTicket(ticket: Ticket): string {
-  return `Commande ${ticket.reference} · retrait ${ticket.creneau} · ${ticket.reglement}`;
+  return `Commande ${ticket.reference} · retrait ${retrait(ticket)} · ${ticket.reglement}`;
 }
 
 export function ticketTexte(ticket: Ticket): string {
   return [
     `COMMANDE ${ticket.reference}`,
-    `Retrait : ${ticket.creneau}`,
+    `Retrait : ${retrait(ticket)}`,
     `Règlement : ${ticket.reglement}`,
     "",
     ...ticket.lignes.map(
@@ -90,6 +110,7 @@ export function ticketHtml(ticket: Ticket): string {
       <div style="background:#171513;color:#faf0e7;border-radius:14px 14px 0 0;padding:20px 24px">
         <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#f4d8b3">${echapper(RESTAURANT.nom)} · nouvelle commande</div>
         <div style="font-size:26px;font-weight:bold;margin-top:6px">Retrait à ${echapper(ticket.creneau)}</div>
+        <div style="font-size:16px;margin-top:2px">${jourLisible(ticket)}</div>
         <div style="margin-top:10px;display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:bold;background:${paye ? "#de5321" : "#f4d8b3"};color:#171513">
           ${paye ? "PAYÉE EN LIGNE" : "À RÉGLER AU RETRAIT"}
         </div>
@@ -135,15 +156,21 @@ export async function confirmerAuClient(ticket: Ticket): Promise<void> {
     : `${prix(ticket.total)}, à régler au retrait`;
   const adresse = `${RESTAURANT.adresse}, ${RESTAURANT.codePostal} ${RESTAURANT.ville}`;
 
+  const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    `${RESTAURANT.nom}, ${adresse}, ${RESTAURANT.region}`,
+  )}`;
+
   const resultat = await envoyerEmail({
     destinataire: email,
     repondreA: RESTAURANT.email,
-    sujet: `Votre commande ${ticket.reference} · retrait ${ticket.creneau}`,
+    sujet: `Votre commande ${ticket.reference} · retrait ${retrait(ticket)}`,
     texte: [
       `Bonjour ${ticket.client.prenom ?? ""},`.replace(" ,", ","),
       "",
       `Votre commande ${ticket.reference} est bien enregistrée.`,
-      `Retrait : ${ticket.creneau}, ${adresse}`,
+      `Retrait : ${retrait(ticket)}`,
+      `Adresse : ${adresse}`,
+      `Itinéraire : ${itineraire}`,
       "",
       ...ticket.lignes.map(
         (l) => `${l.quantite} × ${l.nom}${l.detail ? ` (${l.detail})` : ""} — ${prix(l.montant)}`,
@@ -161,15 +188,19 @@ export async function confirmerAuClient(ticket: Ticket): Promise<void> {
 <html lang="fr">
   <body style="margin:0;background:#faf0e7;font-family:Arial,Helvetica,sans-serif;color:#171513">
     <div style="max-width:560px;margin:0 auto;padding:24px">
-      <div style="background:#171513;color:#faf0e7;border-radius:14px 14px 0 0;padding:20px 24px">
-        <div style="font-size:14px;color:#f4d8b3">${echapper(RESTAURANT.nom)}</div>
-        <div style="font-size:24px;font-weight:bold;margin-top:6px">Commande enregistrée</div>
+      <div style="text-align:center;padding-bottom:20px">
+        <img src="${urlSite()}/brand/logo-email.png" width="96" height="96" alt="${echapper(RESTAURANT.nom)}" style="display:inline-block;border:0">
       </div>
-      <div style="background:#fffaf4;border:1px solid #e8dccb;border-top:0;border-radius:0 0 14px 14px;padding:20px 24px;font-size:15px;line-height:1.6">
-        <p style="margin:0 0 12px">Bonjour ${echapper(ticket.client.prenom ?? "")},</p>
-        <p style="margin:0">À récupérer à <strong>${echapper(ticket.creneau)}</strong>, ${echapper(adresse)}.<br>
-        Votre numéro de commande : <strong>${echapper(ticket.reference)}</strong></p>
-        <table style="width:100%;border-collapse:collapse;margin-top:16px">${ticket.lignes
+      <div style="background:#fffaf4;border:1px solid #e8dccb;border-radius:14px;padding:24px;font-size:15px;line-height:1.6">
+        <p style="margin:0">Bonjour ${echapper(ticket.client.prenom ?? "")}, votre commande est bien enregistrée.</p>
+        <div style="margin:18px 0;padding:18px;border-radius:10px;background:#f4d8b3;text-align:center">
+          <div style="font-size:16px">À récupérer ${jourLisible(ticket)} à</div>
+          <div style="font-size:48px;line-height:1.15;font-weight:bold">${echapper(ticket.creneau)}</div>
+          <div style="margin-top:6px">${echapper(adresse)}</div>
+          <a href="${itineraire.replace(/&/g, "&amp;")}" style="display:inline-block;margin-top:14px;padding:10px 20px;border-radius:10px;background:#171513;color:#faf0e7;font-weight:bold;text-decoration:none">Voir l'itinéraire</a>
+        </div>
+        <p style="margin:0">Numéro de commande : <strong style="white-space:nowrap">${echapper(ticket.reference)}</strong></p>
+        <table style="width:100%;border-collapse:collapse;margin-top:8px">${ticket.lignes
           .map(
             (l) => `<tr>
           <td style="padding:8px 0;border-bottom:1px dashed #d9cdbd">${l.quantite} × ${echapper(l.nom)}${l.detail ? `<br><span style="color:#4b423a;font-size:14px">${echapper(l.detail)}</span>` : ""}</td>

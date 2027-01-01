@@ -15,7 +15,7 @@ import { CRENEAUX, RESTAURANT } from "@/data/restaurant";
 import { confirmerAuClient, sujetTicket, ticketHtml, ticketTexte, type Ticket } from "@/lib/commande";
 import { envoyerEmail } from "@/lib/email";
 import { numeroCommande } from "@/lib/format";
-import { enregistrerCommande } from "@/lib/commandes-base";
+import { enregistrerCommande, jourRetrait } from "@/lib/commandes-base";
 import { resoudreCleStripe } from "@/lib/stripe";
 
 type Corps = {
@@ -156,9 +156,12 @@ export async function POST(req: Request) {
     .map((a) => `${a.quantite}× ${a.produit.nom}${a.choix ? ` (${libelleChoix(a.choix)})` : ""}`)
     .join(", ");
 
+  const jour = jourRetrait(creneau);
+
   const enregistrer = (reglement: "comptoir" | "en_ligne", sessionStripe?: string) =>
     enregistrerCommande({
       reference,
+      jour,
       creneau,
       reglement,
       total,
@@ -192,6 +195,7 @@ export async function POST(req: Request) {
 
     const ticket: Ticket = {
       reference,
+      jour,
       creneau,
       reglement: "À régler au retrait",
       total,
@@ -275,6 +279,7 @@ export async function POST(req: Request) {
       })),
       metadata: {
         reference,
+        jour,
         creneau,
         note,
         prenom: client.prenom,

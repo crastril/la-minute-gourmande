@@ -78,6 +78,7 @@ export async function POST(req: Request) {
 
     const ticket: Ticket = {
       reference: meta.reference || session.id,
+      jour: meta.jour,
       creneau: meta.creneau || "—",
       reglement: "Payée en ligne",
       // Lien direct vers le paiement : c'est de là que la boutique rembourse.
