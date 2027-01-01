@@ -15,6 +15,7 @@ import { CRENEAUX, RESTAURANT } from "@/data/restaurant";
 import { sujetTicket, ticketHtml, ticketTexte, type Ticket } from "@/lib/commande";
 import { envoyerEmail } from "@/lib/email";
 import { numeroCommande } from "@/lib/format";
+import { enregistrerCommande } from "@/lib/commandes-base";
 import { resoudreCleStripe } from "@/lib/stripe";
 
 type Corps = {
@@ -147,6 +148,26 @@ export async function POST(req: Request) {
     .map((a) => `${a.quantite}× ${a.produit.nom}${a.choix ? ` (${libelleChoix(a.choix)})` : ""}`)
     .join(", ");
 
+  const enregistrer = (reglement: "comptoir" | "en_ligne", sessionStripe?: string) =>
+    enregistrerCommande({
+      reference,
+      creneau,
+      reglement,
+      total,
+      client,
+      note,
+      cgv: CGV.version,
+      sessionStripe,
+      lignes: articles.map((a) => ({
+        produitId: a.produit.id,
+        nom: a.produit.nom,
+        detail: libelleChoix(a.choix),
+        choix: a.choix,
+        quantite: a.quantite,
+        prixUnitaire: a.prixUnitaire,
+      })),
+    });
+
   const journaliser = (reglement: string) =>
     console.info(
       `[commande ${reference}] ${detailCuisine} — ${(total / 100).toFixed(2)} € — retrait ${creneau} — ${reglement} — ${client.prenom} ${client.telephone}${note ? ` — note : ${note}` : ""} — CGV ${CGV.version}`,
@@ -154,11 +175,12 @@ export async function POST(req: Request) {
 
   /**
    * Commande à régler au retrait : rien à encaisser, mais la boutique doit en
-   * être informée tout de suite. Si l'e-mail échoue, on le dit au client plutôt
-   * que de lui confirmer une commande que personne ne recevra.
+   * être informée tout de suite. Si ni la page des commandes ni l'e-mail ne l'ont
+   * reçue, on le dit au client plutôt que de confirmer une commande perdue.
    */
   const transmettreCommandeComptoir = async (mention: string) => {
     journaliser(mention);
+    const enregistree = await enregistrer("comptoir");
 
     const ticket: Ticket = {
       reference,
@@ -182,7 +204,7 @@ export async function POST(req: Request) {
       repondreA: client.email || undefined,
     });
 
-    if (envoi === "echec") {
+    if (envoi === "echec" && !enregistree) {
       return NextResponse.json(
         {
           erreur: `Votre commande n'a pas pu être transmise à la boutique. Appelez-nous au ${RESTAURANT.telephone} pour la passer.`,
@@ -261,6 +283,7 @@ export async function POST(req: Request) {
       throw new Error("Stripe n'a pas renvoyé de client_secret.");
     }
 
+    await enregistrer("en_ligne", session.id);
     journaliser("paiement en ligne engagé");
     return NextResponse.json({
       mode: "stripe",

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { sujetTicket, ticketHtml, ticketTexte, type Ticket } from "@/lib/commande";
+import { confirmerPaiement } from "@/lib/commandes-base";
 import { envoyerEmail } from "@/lib/email";
 import { resoudreCleSecrete } from "@/lib/stripe";
 
@@ -68,6 +69,12 @@ export async function POST(req: Request) {
       expand: ["line_items.data.price.product"],
     });
     const meta = session.metadata ?? {};
+
+    // La commande apparaît alors sur la page /commandes.
+    await confirmerPaiement(
+      session.id,
+      typeof session.payment_intent === "string" ? session.payment_intent : null,
+    );
 
     const ticket: Ticket = {
       reference: meta.reference || session.id,
