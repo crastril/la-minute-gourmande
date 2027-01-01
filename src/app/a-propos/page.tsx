@@ -22,7 +22,7 @@ const PILIERS = [
   },
   {
     titre: "Snacking gourmand",
-    texte: "Sandwichs, paninis, salades et hot-dogs, à prendre au comptoir.",
+    texte: "Sandwichs et salades au comptoir. Paninis au comptoir ou à réserver pour le midi.",
   },
   {
     titre: "Restauration rapide",
@@ -62,8 +62,8 @@ export default function APropos() {
               À midi, la cuisine prend le relais avec les burgers et les plats.
             </p>
             <p className="text-encre">
-              Et parce qu&apos;à midi la file déborde vite, les menus et les plats
-              se réservent en ligne : vous choisissez votre heure, votre commande
+              Et parce qu&apos;à midi la file déborde vite, les menus, plats,
+              burgers et paninis se réservent en ligne : vous choisissez votre heure, votre commande
               vous attend.
             </p>
           </div>

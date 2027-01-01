@@ -50,6 +50,13 @@ export const CATEGORIES = [
     affichage: "cartes",
   },
   {
+    id: "paninis",
+    nom: "Paninis",
+    intro: "À réserver en ligne pour le midi, ou au comptoir toute la journée.",
+    commandable: true,
+    affichage: "liste",
+  },
+  {
     id: "boissons",
     nom: "Boissons",
     intro: "À ajouter à votre commande.",
@@ -59,13 +66,6 @@ export const CATEGORIES = [
   {
     id: "sandwichs",
     nom: "Sandwichs",
-    intro: "Au comptoir, toute la journée.",
-    commandable: false,
-    affichage: "liste",
-  },
-  {
-    id: "paninis",
-    nom: "Paninis & hot-dog",
     intro: "Au comptoir, toute la journée.",
     commandable: false,
     affichage: "liste",
@@ -89,7 +89,7 @@ export const CATEGORIES = [
 export type CategorieId = (typeof CATEGORIES)[number]["id"];
 
 /** Catégories dont au moins un article est exigé pour valider une commande. */
-export const CATEGORIES_PRINCIPALES: CategorieId[] = ["menus", "plats", "burgers"];
+export const CATEGORIES_PRINCIPALES: CategorieId[] = ["menus", "plats", "burgers", "paninis"];
 
 /** Les choix faits par le client en composant un menu (la boisson est incluse). */
 export type ChoixMenu = {
@@ -206,14 +206,11 @@ export const PRODUITS: Produit[] = [
   { id: "sandwich-saucisson-fromage", nom: "Saucisson fromage", prix: 550, categorie: "sandwichs" },
   { id: "sandwich-poisson", nom: "Poisson", prix: 590, categorie: "sandwichs" },
 
-  /* ——— Paninis & hot-dog (vitrine) ——— */
+  /* ——— Paninis (commandables) ——— */
   { id: "panini-jambon-fromage", nom: "Panini jambon fromage", prix: 500, categorie: "paninis" },
-  { id: "panini-thon-mayonnaise", nom: "Panini thon mayonnaise", prix: 550, categorie: "paninis" },
   { id: "panini-poulet", nom: "Panini poulet", prix: 600, categorie: "paninis" },
   { id: "panini-steak", nom: "Panini steak", prix: 600, categorie: "paninis" },
   { id: "panini-merguez", nom: "Panini merguez", prix: 600, categorie: "paninis" },
-  { id: "panini-kebab", nom: "Panini kebab", prix: 600, categorie: "paninis" },
-  { id: "hot-dog", nom: "Hot-dog", prix: 300, categorie: "paninis" },
 
   /* ——— Viennoiseries (vitrine) ——— */
   { id: "pain-au-chocolat", nom: "Pain au chocolat", prix: 140, categorie: "viennoiseries" },
@@ -246,7 +243,7 @@ export function estCommandable(produit: Produit): boolean {
   return COMMANDABLES.has(produit.categorie) && !produit.epuise;
 }
 
-/** Une commande doit contenir au moins un menu, un plat ou un burger. */
+/** Une commande doit contenir au moins un menu, un plat, un burger ou un panini. */
 export function estPrincipal(produit: Produit): boolean {
   return CATEGORIES_PRINCIPALES.includes(produit.categorie);
 }

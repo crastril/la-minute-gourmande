@@ -139,7 +139,7 @@ export default function ConditionsGeneralesDeVente() {
             {CRENEAUX[0]} à {CRENEAUX[CRENEAUX.length - 1]}), renseigne ses
             coordonnées, choisit son mode de règlement, accepte les présentes CGV
             puis valide sa commande. Une commande en ligne doit comporter au moins
-            un menu, un plat ou un burger.
+            un menu, un plat, un burger ou un panini.
           </p>
           <p>
             La commande est confirmée à l&apos;écran, avec une référence à présenter au

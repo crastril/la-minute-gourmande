@@ -139,12 +139,12 @@ export async function POST(req: Request) {
   }
 
   // La boulangerie se vend au comptoir : une commande en ligne doit porter sur
-  // au moins un menu, un plat ou un burger, pas sur une boisson seule.
+  // au moins un menu, un plat, un burger ou un panini, pas sur une boisson seule.
   if (!articles.some(({ produit }) => estPrincipal(produit))) {
     return NextResponse.json(
       {
         erreur:
-          "Une commande doit contenir au moins un menu, un plat ou un burger. Les boissons seules se prennent au comptoir.",
+          "Une commande doit contenir au moins un menu, un plat, un burger ou un panini. Les boissons seules se prennent au comptoir.",
       },
       { status: 400 },
     );

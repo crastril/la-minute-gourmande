@@ -10,7 +10,7 @@
  * les CGV impose de changer la version.
  */
 export const CGV = {
-  version: "2026-09-13",
+  version: "2027-01-01",
   /** Annulation gratuite possible jusqu'à ce délai avant l'heure de retrait. */
   delaiAnnulationMinutes: 30,
   /** Durée pendant laquelle une commande est conservée après l'heure de retrait. */

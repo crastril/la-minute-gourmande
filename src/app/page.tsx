@@ -51,7 +51,7 @@ const ETAPES = [
     Icone: IconeSmartphone,
     titre: "Vous réservez",
     texte:
-      "Menus, plats et burgers du midi se commandent en ligne. Vous choisissez l'heure à laquelle vous passez.",
+      "Menus, plats, burgers et paninis du midi se commandent en ligne. Vous choisissez l'heure à laquelle vous passez.",
   },
   {
     numero: "02",
@@ -77,7 +77,7 @@ const VITRINE = [
   {
     Icone: IconeSandwich,
     titre: "Sandwichs & paninis",
-    texte: "Jambon fromage, poulet, thon mayonnaise, morue… et hot-dogs.",
+    texte: "Jambon fromage, poulet, thon mayonnaise, morue…",
   },
   {
     Icone: IconeGlace,
@@ -156,7 +156,7 @@ export default function Accueil() {
               face du lycée. La vitrine est ouverte toute la journée — et pour le
               midi,{" "}
               <strong className="font-semibold text-encre">
-                menus, plats et burgers se réservent en ligne
+                menus, plats, burgers et paninis se réservent en ligne
               </strong>
               , prêts à l&apos;heure que vous choisissez.
             </p>

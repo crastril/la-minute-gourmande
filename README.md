@@ -10,7 +10,7 @@ C'est la règle structurante du projet, encodée dans `src/data/menu.ts`. Noms e
 
 | | Vitrine | Commandable |
 | --- | --- | --- |
-| Catégories | sandwichs, paninis & hot-dog, viennoiseries, glaces | menus, plats chauds, burgers, boissons |
+| Catégories | sandwichs, viennoiseries, glaces | menus, plats chauds, burgers, paninis, boissons |
 | Sur le site | liste de prix | ajoutable au panier |
 | Achat | au comptoir uniquement | réservation en ligne |
 
@@ -39,7 +39,7 @@ Deux menus composés différemment occupent deux lignes du panier ; deux menus i
 Toutes appliquées par `/api/checkout`, et pas seulement dans l'interface :
 
 1. un produit de vitrine est rejeté, même si la requête est forgée à la main ;
-2. une commande doit contenir au moins un **menu, un plat ou un burger** ; une boisson seule ne suffit pas ;
+2. une commande doit contenir au moins un **menu, un plat, un burger ou un panini** ; une boisson seule ne suffit pas ;
 3. le créneau doit appartenir à la liste du midi (11h30 → 13h30) ;
 4. la composition d'un menu est revérifiée (plat et dessert doivent figurer dans le menu) et son prix recalculé ;
 5. les **conditions générales de vente** doivent avoir été acceptées ; leur version est enregistrée avec la commande.

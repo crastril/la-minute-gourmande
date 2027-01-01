@@ -97,7 +97,7 @@ export function PanierClient({
     etape.current?.scrollIntoView({ behavior: comportementDefilement() });
   }, [paiementEnCours]);
 
-  // Même règle que le serveur : une commande porte sur un menu, un plat ou un burger.
+  // Même règle que le serveur : une commande porte sur un menu, un plat, un burger ou un panini.
   const aUnPrincipal = detail.some((ligne) => estPrincipal(ligne.produit));
 
   async function onSubmit(evenement: React.FormEvent<HTMLFormElement>) {
@@ -169,8 +169,8 @@ export function PanierClient({
       <div className="perfore rounded-ticket border border-encre/12 bg-carte/50 px-8 py-20 text-center">
         <p className="font-display text-3xl text-encre">Votre panier est vide.</p>
         <p className="mx-auto mt-4 max-w-[38ch] text-sm text-encre-douce">
-          La réservation en ligne concerne les menus et les plats du midi. La
-          viennoiserie et le snacking s&apos;achètent directement au comptoir.
+          La réservation en ligne concerne les menus, plats, burgers et paninis
+          du midi. Le reste s&apos;achète directement au comptoir.
         </p>
         <Link
           href="/carte"
@@ -427,8 +427,8 @@ export function PanierClient({
 
             {!aUnPrincipal && (
               <p className="mt-7 rounded-ticket border border-orange/30 bg-orange/10 px-4 py-3 text-sm text-orange-fonce">
-                Ajoutez au moins un menu, un plat ou un burger : les boissons seules
-                se prennent directement au comptoir.
+                Ajoutez au moins un menu, un plat, un burger ou un panini : les
+                boissons seules se prennent directement au comptoir.
               </p>
             )}
 

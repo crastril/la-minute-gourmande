@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     template: `%s · ${RESTAURANT.nom}`,
   },
   description:
-    "Sandwicherie, pâtisserie et restauration rapide au François, en Martinique. Viennoiseries et snacking au comptoir, menus et plats du midi à réserver en ligne.",
+    "Sandwicherie, pâtisserie et restauration rapide au François, en Martinique. Viennoiseries et sandwichs au comptoir, menus, plats, burgers et paninis du midi à réserver en ligne.",
   keywords: [
     "sandwicherie",
     "pâtisserie",
