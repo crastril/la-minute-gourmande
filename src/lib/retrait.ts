@@ -1,4 +1,4 @@
-import { RESTAURANT } from "@/data/restaurant";
+import { FERMETURES, HORAIRES, RESTAURANT } from "@/data/restaurant";
 
 /**
  * Jour de retrait d'une commande. Partagé par le panier et le serveur, pour que
@@ -10,10 +10,24 @@ export function jourMartinique(date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Martinique" }).format(date);
 }
 
+/** Jour de fermeture, hebdomadaire ou exceptionnelle. `jour` est calé à midi UTC. */
+function estFerme(jour: Date): boolean {
+  // HORAIRES commence le lundi, getUTCDay() le dimanche.
+  const horaire = HORAIRES[(jour.getUTCDay() + 6) % 7];
+  if ("ferme" in horaire && horaire.ferme) return true;
+  const date = jour.toISOString().slice(0, 10);
+  return FERMETURES.some((f) => f.du <= date && date <= f.au);
+}
+
+/** Fermeture exceptionnelle qui explique l'attente entre aujourd'hui et `jour`. */
+export function fermetureAvant(jour: string, maintenant = new Date()) {
+  const aujourdhui = jourMartinique(maintenant);
+  return FERMETURES.find((f) => f.au >= aujourdhui && f.du < jour);
+}
+
 /**
  * Jour de retrait d'un créneau « 12h15 » : aujourd'hui s'il laisse le temps de
- * préparer la commande, sinon le prochain jour d'ouverture (la boutique est
- * fermée le dimanche).
+ * préparer la commande, sinon le prochain jour d'ouverture.
  */
 export function jourRetrait(creneau: string, maintenant = new Date()): string {
   const pret = new Date(maintenant.getTime() + RESTAURANT.delaiRetrait * 60_000);
@@ -26,7 +40,7 @@ export function jourRetrait(creneau: string, maintenant = new Date()): string {
   // Midi UTC : on ne manipule que la date, sans risque de changement de jour.
   const jour = new Date(`${jourMartinique(pret)}T12:00:00Z`);
   if (creneau.replace("h", ":") < heure) jour.setUTCDate(jour.getUTCDate() + 1);
-  if (jour.getUTCDay() === 0) jour.setUTCDate(jour.getUTCDate() + 1);
+  while (estFerme(jour)) jour.setUTCDate(jour.getUTCDate() + 1);
   return jour.toISOString().slice(0, 10);
 }
 

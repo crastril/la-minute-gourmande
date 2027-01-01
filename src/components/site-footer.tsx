@@ -2,7 +2,7 @@ import Link from "next/link";
 import { IconeAdresse, IconeEmail, IconeInstagram, IconeTelephone } from "@/components/icones";
 import { Logo } from "@/components/logo";
 import { Epi } from "@/components/ornement";
-import { HORAIRES, RESTAURANT } from "@/data/restaurant";
+import { HORAIRES, NOTE_HORAIRES, RESTAURANT } from "@/data/restaurant";
 
 /** Bandeau noir déchiré, comme le pied de l'affiche et de l'enseigne. */
 export function SiteFooter() {
@@ -36,6 +36,7 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-sm text-sable">{NOTE_HORAIRES}</p>
         </div>
 
         <div>

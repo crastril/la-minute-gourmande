@@ -8,7 +8,7 @@ import { estPrincipal } from "@/data/menu";
 import { CRENEAUX, RESTAURANT } from "@/data/restaurant";
 import { comportementDefilement } from "@/lib/defilement";
 import { prix } from "@/lib/format";
-import { jourLisible, jourMartinique, jourRetrait } from "@/lib/retrait";
+import { fermetureAvant, jourLisible, jourMartinique, jourRetrait } from "@/lib/retrait";
 
 function Stepper({
   valeur,
@@ -77,6 +77,7 @@ export function PanierClient({
 
   const creneaux = CRENEAUX.map((c) => ({ creneau: c, jour: jourRetrait(c, maintenant) }));
   const jours = [...new Set(creneaux.map((c) => c.jour))].sort();
+  const fermeture = fermetureAvant(jours[0], maintenant);
   const [paiement, setPaiement] = useState<"enligne" | "comptoir">(
     paiementEnLigneDisponible ? "enligne" : "comptoir",
   );
@@ -260,6 +261,13 @@ export function PanierClient({
               {RESTAURANT.adresse}, {RESTAURANT.codePostal} {RESTAURANT.ville} — comptez{" "}
               {RESTAURANT.delaiRetrait} minutes de préparation.
             </p>
+
+            {fermeture && (
+              <p role="status" className="mt-5 rounded-ticket bg-orange/10 px-4 py-3 text-sm text-encre">
+                La boutique est fermée pour {fermeture.motif}. Votre commande sera à
+                récupérer à partir du <strong>{jourLisible(jours[0])}</strong>.
+              </p>
+            )}
 
             <fieldset className="mt-7">
               <legend className="sur-titre mb-3">Créneau souhaité</legend>

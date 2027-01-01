@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { FormulaireContact } from "@/components/formulaire-contact";
 import { Reveal } from "@/components/reveal";
-import { HORAIRES, RESTAURANT } from "@/data/restaurant";
+import { HORAIRES, NOTE_HORAIRES, RESTAURANT } from "@/data/restaurant";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -59,6 +59,7 @@ export default function Contact() {
                 </li>
               ))}
             </ul>
+            <p className="mt-3 text-sm text-encre-douce">{NOTE_HORAIRES}</p>
           </div>
 
           <div className="perfore rounded-ticket border border-encre/12 bg-carte/50 p-6">

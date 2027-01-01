@@ -3,7 +3,6 @@
  *
  * Coordonnées reprises de l'enseigne extérieure et de l'affiche d'ouverture
  * fournies par le client (dossier `identité/`).
- * ⚠️ Restent à confirmer : les horaires d'ouverture.
  */
 export const RESTAURANT = {
   nom: "Minute Gourmande",
@@ -34,15 +33,34 @@ export const DATE_OUVERTURE = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "America/Martinique",
 }).format(new Date(`${RESTAURANT.ouverture}T12:00:00-04:00`));
 
-/** ⚠️ Horaires non communiqués : valeurs provisoires à remplacer. */
+/** Horaires communiqués par la boutique le 1er janvier 2027. */
 export const HORAIRES = [
-  { jour: "Lundi", service: "06h30 — 19h00" },
-  { jour: "Mardi", service: "06h30 — 19h00" },
-  { jour: "Mercredi", service: "06h30 — 19h00" },
-  { jour: "Jeudi", service: "06h30 — 19h00" },
-  { jour: "Vendredi", service: "06h30 — 19h00" },
-  { jour: "Samedi", service: "07h00 — 13h00" },
+  { jour: "Lundi", service: "06h00 — 17h00" },
+  { jour: "Mardi", service: "06h00 — 17h00" },
+  { jour: "Mercredi", service: "06h00 — 14h00" },
+  { jour: "Jeudi", service: "06h00 — 17h00" },
+  { jour: "Vendredi", service: "06h00 — 17h00" },
+  { jour: "Samedi", service: "Fermé", ferme: true },
   { jour: "Dimanche", service: "Fermé", ferme: true },
+] as const;
+
+export const NOTE_HORAIRES = "Fermé pendant les vacances scolaires de Martinique.";
+
+/**
+ * Fermetures exceptionnelles, premier et dernier jour fermés inclus : aucune
+ * commande n'est proposée ces jours-là. Vacances de l'académie de Martinique ;
+ * elles commencent après la classe, donc le lendemain du jour officiel.
+ * ⚠️ À compléter chaque année avec le nouveau calendrier. La rentrée de
+ * septembre 2027 n'est pas encore publiée : date de fin d'été à confirmer.
+ */
+export const FERMETURES = [
+  { motif: "les vacances de Noël", du: "2026-12-20", au: "2027-01-03" },
+  { motif: "les vacances de Carnaval", du: "2027-02-07", au: "2027-02-21" },
+  { motif: "les fêtes pascales", du: "2027-03-25", au: "2027-03-31" },
+  { motif: "les vacances de Pâques", du: "2027-04-21", au: "2027-05-02" },
+  { motif: "le pont de l'Ascension", du: "2027-05-06", au: "2027-05-09" },
+  { motif: "le lundi de Pentecôte", du: "2027-05-17", au: "2027-05-17" },
+  { motif: "les vacances d'été", du: "2027-07-04", au: "2027-08-31" },
 ] as const;
 
 /**
