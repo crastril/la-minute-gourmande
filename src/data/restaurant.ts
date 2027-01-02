@@ -33,6 +33,25 @@ export const DATE_OUVERTURE = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "America/Martinique",
 }).format(new Date(`${RESTAURANT.ouverture}T12:00:00-04:00`));
 
+/**
+ * Société exploitante, d'après le Kbis du 26 août 2026 (SIRET et TVA communiqués
+ * par le client). La dénomination y est bien écrite « GOUMANDE », sans R : elle
+ * doit rester identique au Kbis tant que celui-ci n'est pas rectifié.
+ */
+export const SOCIETE = {
+  denomination: "MINUTE GOUMANDE FWI",
+  forme: "SAS",
+  capital: "1 000 €",
+  rcs: "Fort-de-France",
+  siren: "109 063 008",
+  siret: "109 063 008 00014",
+  tva: "FR82 109 063 008",
+  presidence: "Catherine Hamilton",
+} as const;
+
+/** Dénomination, forme, capital et immatriculation, pour les mentions légales et les CGV. */
+export const IDENTITE_SOCIETE = `${SOCIETE.denomination}, ${SOCIETE.forme} au capital de ${SOCIETE.capital}, immatriculée au RCS de ${SOCIETE.rcs} sous le numéro ${SOCIETE.siren}. SIRET : ${SOCIETE.siret}. TVA intracommunautaire : ${SOCIETE.tva}.`;
+
 /** Horaires communiqués par la boutique le 1er janvier 2027. */
 export const HORAIRES = [
   { jour: "Lundi", service: "06h00 — 17h00" },

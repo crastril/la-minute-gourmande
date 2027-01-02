@@ -75,10 +75,9 @@ Le site tourne sur http://localhost:3000. **Aucune clé n'est nécessaire pour d
 | À fournir | Où ça se branche |
 | --- | --- |
 | **Prix des menus** (ce que la boisson incluse ajoute au prix du plat) | `src/data/menu.ts`, champ `supplementMenu` du `menu-du-midi` |
-| **Compléments des CGV** : forme juridique, SIRET, immatriculation, TVA, médiateur de la consommation, moyens de paiement acceptés au comptoir | passages entre crochets de `src/app/cgv/page.tsx` |
+| **Compléments des CGV** : médiateur de la consommation, moyens de paiement acceptés au comptoir | passages entre crochets de `src/app/cgv/page.tsx` |
 | **Validation des règles d'annulation** (délai d'annulation, conservation d'une commande non retirée) | `src/data/cgv.ts` |
 | **Relecture des CGV** par un professionnel du droit | avant d'encaisser des paiements |
-| **Mentions légales complètes** | `src/app/mentions-legales/page.tsx` |
 | **Allergènes** (information obligatoire en restauration) | `src/data/menu.ts`, champ `allergenes` de chaque produit |
 | **Photos et descriptions** des plats | `public/photos/` puis champs `image` et `description` |
 | **Horaires d'ouverture** | `src/data/restaurant.ts` |

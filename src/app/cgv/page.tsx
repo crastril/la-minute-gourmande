@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CGV, DATE_CGV } from "@/data/cgv";
-import { CRENEAUX, RESTAURANT } from "@/data/restaurant";
+import { CRENEAUX, IDENTITE_SOCIETE, RESTAURANT } from "@/data/restaurant";
 
 export const metadata: Metadata = {
   title: "Conditions générales de vente",
@@ -99,8 +99,7 @@ export default function ConditionsGeneralesDeVente() {
             </a>
           </p>
           <p>
-            [Forme juridique, capital social, numéro SIRET, immatriculation (RCS ou
-            répertoire des métiers) et numéro de TVA intracommunautaire à compléter.]
+            {IDENTITE_SOCIETE}
           </p>
         </Article>
 

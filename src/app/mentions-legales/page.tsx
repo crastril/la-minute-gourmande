@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RESTAURANT } from "@/data/restaurant";
+import { IDENTITE_SOCIETE, RESTAURANT, SOCIETE } from "@/data/restaurant";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
@@ -7,18 +7,16 @@ export const metadata: Metadata = {
 };
 
 /**
- * ⚠️ PLACEHOLDER — à compléter avec les informations légales réelles du client
- * (raison sociale, SIRET, TVA intracommunautaire, hébergeur, assurance RC pro,
- * médiateur de la consommation) avant toute mise en ligne.
+ * L'identité de la société vient de `SOCIETE` (src/data/restaurant.ts).
  */
 const SECTIONS = [
   {
     titre: "Éditeur du site",
-    contenu: `${RESTAURANT.nom} — ${RESTAURANT.adresse}, ${RESTAURANT.codePostal} ${RESTAURANT.ville}. Téléphone : ${RESTAURANT.telephone}. E-mail : ${RESTAURANT.email}. [Forme juridique, capital social, RCS, SIRET et numéro de TVA à compléter.]`,
+    contenu: `Le site ${RESTAURANT.nom} est édité par ${IDENTITE_SOCIETE} Siège social : ${RESTAURANT.adresse}, ${RESTAURANT.codePostal} ${RESTAURANT.ville}. Téléphone : ${RESTAURANT.telephone}. E-mail : ${RESTAURANT.email}.`,
   },
   {
     titre: "Directeur de la publication",
-    contenu: "[Nom et qualité du représentant légal à compléter.]",
+    contenu: `${SOCIETE.presidence}, à la présidence de la société ${SOCIETE.denomination}.`,
   },
   {
     titre: "Hébergement",
