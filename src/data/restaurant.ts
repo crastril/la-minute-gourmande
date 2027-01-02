@@ -35,11 +35,11 @@ export const DATE_OUVERTURE = new Intl.DateTimeFormat("fr-FR", {
 
 /**
  * Société exploitante, d'après le Kbis du 26 août 2026 (SIRET et TVA communiqués
- * par le client). La dénomination y est bien écrite « GOUMANDE », sans R : elle
- * doit rester identique au Kbis tant que celui-ci n'est pas rectifié.
+ * par le client). Cet extrait écrivait « GOUMANDE » par erreur : la faute a été
+ * corrigée depuis, d'après le client (janvier 2027).
  */
 export const SOCIETE = {
-  denomination: "MINUTE GOUMANDE FWI",
+  denomination: "MINUTE GOURMANDE FWI",
   forme: "SAS",
   capital: "1 000 €",
   rcs: "Fort-de-France",
